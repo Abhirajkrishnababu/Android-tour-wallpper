@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Live Portrait Travel Wallpaper</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+  font-family: "Roboto", Arial, sans-serif;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+
+  /* Ensures portrait wallpaper fits tall screen */
+  background-attachment: fixed;
+}
+
+.info-box {
+  width: 100%;
+  padding: 14px;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(6px);
+  color: white;
+  font-size: 4.2vw; /* Scales perfectly on portrait screens */
+  line-height: 1.3;
+}
+
+.title {
+  font-weight: bold;
+  font-size: 5.5vw;
+  margin-bottom: 6px;
+}
+
+a {
+  color: #00e9ff;
+  text-decoration: none;
+  font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<div class="info-box" id="info">Loading...</div>
+
+<script>
+async function loadDestination() {
+  try {
+    const res = await fetch("https://en.wikipedia.org/api/rest_v1/page/random/summary");
+    const data = await res.json();
+
+    const title = data.title || "Unknown Place";
+    const desc = data.description || "Beautiful destination on Earth";
+    const img  = data.thumbnail ? data.thumbnail.source : "";
+    const coords = data.coordinates 
+                   ? data.coordinates.lat + "," + data.coordinates.lon
+                   : null;
+
+    if (img) {
+      document.body.style.backgroundImage = `url('${img}')`;
+    } else {
+      document.body.style.backgroundImage = "none";
+    }
+
+    let route = "Route unavailable";
+    if (coords) {
+      route = `
+        <a href="https://www.google.com/maps/dir/Samastipur/${coords}" target="_blank">
+          ➤ Directions from Samastipur
+        </a>
+      `;
+    }
+
+    document.getElementById("info").innerHTML = `
+      <div class="title">${title}</div>
+      ${desc}<br><br>
+      ${route}
+    `;
+
+  } catch (e) {
+    document.getElementById("info").textContent = "Error loading destination...";
+  }
+}
+
+// Load immediately
+loadDestination();
+
+// Refresh every 1 minute
+setInterval(loadDestination, 60000);
+</script>
+
+</body>
+</html>
